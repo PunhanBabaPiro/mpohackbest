@@ -15,14 +15,24 @@ jobs:
       - name: Extract and patch source
         run: |
           set -e
+          echo "Repo kokundeki dosyalar:"
+          ls -la
+
+          ZIP_PATH=$(find . -maxdepth 2 -iname "*mpohack*.zip" -type f | head -n 1)
+          if [ -z "$ZIP_PATH" ]; then
+            echo "HATA: MPOhack zip dosyasi bulunamadi."
+            exit 1
+          fi
+          echo "Kullanilan ZIP: $ZIP_PATH"
+
           rm -rf mod
           mkdir -p mod
-          unzip -o MPOhack-2b2t.zip -d mod
+          unzip -o "$ZIP_PATH" -d mod
 
-          GRADLEW_PATH=$(find mod -maxdepth 3 -name gradlew -type f | head -n 1)
+          GRADLEW_PATH=$(find mod -maxdepth 4 -name gradlew -type f | head -n 1)
           if [ -z "$GRADLEW_PATH" ]; then
-            echo "gradlew bulunamadi. ZIP icerigi:"
-            ls -la mod
+            echo "HATA: gradlew bulunamadi. ZIP icerigi:"
+            find mod -maxdepth 3
             exit 1
           fi
 
