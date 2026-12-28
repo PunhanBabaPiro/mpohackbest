@@ -7,11 +7,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - name: Extract and patch source
         run: |
@@ -30,7 +29,6 @@ jobs:
           PROJ_DIR=$(dirname "$GRADLEW_PATH")
           echo "Proje dizini: $PROJ_DIR"
 
-          # fabric.mod.json icindeki fabricloader >=0.20.1 sinirini 0.19.3 ile uyumlu yap
           find "$PROJ_DIR" -name "fabric.mod.json" -type f -exec sed -i 's/>=0\.20\.1/>=0.19.0/g' {} +
 
           cd "$PROJ_DIR"
