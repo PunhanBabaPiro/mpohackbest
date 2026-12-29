@@ -1,56 +1,17 @@
 name: build
 on: [push, workflow_dispatch]
-
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-
+      - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
-
-      - name: Extract and patch source
-        run: |
-          set -e
-          echo "Repo kokundeki dosyalar:"
-          ls -la
-
-          ZIP_PATH=$(find . -maxdepth 2 -iname "*mpohack*.zip" -type f | head -n 1)
-          if [ -z "$ZIP_PATH" ]; then
-            echo "HATA: MPOhack zip dosyasi bulunamadi."
-            exit 1
-          fi
-          echo "Kullanilan ZIP: $ZIP_PATH"
-
-          rm -rf mod
-          mkdir -p mod
-          unzip -o "$ZIP_PATH" -d mod
-
-          GRADLEW_PATH=$(find mod -maxdepth 4 -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLEW_PATH" ]; then
-            echo "HATA: gradlew bulunamadi. ZIP icerigi:"
-            find mod -maxdepth 3
-            exit 1
-          fi
-
-          PROJ_DIR=$(dirname "$GRADLEW_PATH")
-          echo "Proje dizini: $PROJ_DIR"
-
-          find "$PROJ_DIR" -name "fabric.mod.json" -type f -exec sed -i 's/>=0\.20\.1/>=0.19.0/g' {} +
-
-          cd "$PROJ_DIR"
-          chmod +x gradlew
-          ./gradlew clean build --no-daemon --stacktrace
-
-      - name: Upload built JARs
-        if: always()
-        uses: actions/upload-artifact@v4
+          java-version: '25'
+      - run: unzip -o MPOhack-2b2t.zip -d mod
+      - run: cd mod && chmod +x gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v7
         with:
           name: MPOhack
-          path: |
-            **/build/libs/*.jar
-            !**/build/libs/*-sources.jar
-            !**/build/libs/*-dev.jar
+          path: mod/build/libs/
