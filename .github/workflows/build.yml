@@ -9,9 +9,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: unzip -o MpoHackBest.zip -d mod
+      - run: unzip -o MpoBestPremium.zip -d mod
       - run: cd mod && chmod +x gradlew && ./gradlew build
       - uses: actions/upload-artifact@v7
         with:
-          name: MpoHackBest
+          name: MpoBestPremium
           path: mod/build/libs/
